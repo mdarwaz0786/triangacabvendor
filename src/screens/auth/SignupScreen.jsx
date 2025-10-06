@@ -36,7 +36,7 @@ const SignupScreen = ({ navigation }) => {
       formData.append('email', email);
       formData.append('mobile', mobile);
       formData.append('password', password);
-      formData.append('selectedRole', "1");
+      formData.append('selectedRole', "3");
 
       const response = await axios.post(APIS.AUTH.SIGNUP, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },

@@ -41,7 +41,7 @@ const LoginScreen = ({ navigation }) => {
       const formData = new FormData();
       formData.append('mobile', mobile);
       formData.append('password', password);
-      formData.append('selectedRole', "1");
+      formData.append('selectedRole', "3");
       formData.append('device_id', deviceId);
 
       const response = await axios.post(APIS.AUTH.LOGIN, formData, {

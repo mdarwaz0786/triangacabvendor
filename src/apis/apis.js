@@ -17,4 +17,10 @@ export const APIS = {
     CONFIRM_BOOKING: BASE_URL + '/api/booking/confirm_booking',
     USER_BOOKING: BASE_URL + '/api/user/userbooking',
   },
+  DRIVER_BOOKING: {
+    NEW_BOOKING: BASE_URL + '/api/driver/newbookinglist',
+    ACTIVE_BOOKING: BASE_URL + '/api/driver/activebookinglist',
+    ACCEPT_BOOKING: BASE_URL + '/api/driver/accept_booking',
+    REJECT_BOOKING: BASE_URL + '/api/driver/reject_booking',
+  },
 };
