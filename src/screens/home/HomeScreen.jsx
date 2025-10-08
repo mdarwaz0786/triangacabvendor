@@ -17,6 +17,7 @@ import { useAuth } from "../../context/auth.context";
 import { APIS } from "../../apis/apis";
 import Header from "../../components/header/Header";
 import Toast from "react-native-toast-message";
+import { socket } from "../../socket/socket";
 
 const HomeScreen = ({ navigation }) => {
   const { user } = useAuth();
@@ -112,6 +113,11 @@ const HomeScreen = ({ navigation }) => {
 
       if (res?.data?.status == "success" || res?.data?.status == 200) {
         Toast.show({ type: "success", text1: res?.data?.message || "Booking accepted" });
+        socket?.emit("driverAccepted", {
+          user_id: res?.data?.user_id,
+          booking_id: id,
+          driverDetails: user,
+        });
         fetchBookings();
         setConfirmAcceptVisible(false);
       } else {
@@ -137,6 +143,11 @@ const HomeScreen = ({ navigation }) => {
 
       if (res?.data?.status == "success" || res?.data?.status == 200) {
         Toast.show({ type: "success", text1: "Booking Rejected Successfully" });
+        socket?.emit("driverRejected", {
+          user_id: res?.data?.user_id,
+          driver_id: driverId,
+          booking_id: id,
+        });
         fetchBookings();
         setConfirmRejectVisible(false);
       } else {

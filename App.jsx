@@ -5,9 +5,11 @@ import DrawerNavigator from "./src/navigation/drawer/DrawerNavigator";
 import AuthStackNavigator from "./src/navigation/stack/AuthStackNavigator";
 import SplashScreen from "./src/screens/splash/SplashScreen";
 import { useAuth } from "./src/context/auth.context";
+import { useDriverSocket } from "./src/hooks/useDriverSocket"
 
 const App = () => {
   const { isLoggedIn } = useAuth();
+  const { BookingPopup } = useDriverSocket();
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
@@ -20,11 +22,14 @@ const App = () => {
   };
 
   return (
-    <NavigationContainer>
-      <AppContent>
-        {isLoggedIn ? <DrawerNavigator /> : <AuthStackNavigator />}
-      </AppContent>
-    </NavigationContainer>
+    <>
+      <NavigationContainer>
+        <AppContent>
+          {isLoggedIn ? <DrawerNavigator /> : <AuthStackNavigator />}
+        </AppContent>
+      </NavigationContainer>
+      <BookingPopup />
+    </>
   );
 };
 

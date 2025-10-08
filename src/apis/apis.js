@@ -1,4 +1,5 @@
 export const BASE_URL = 'https://tirangacab.com';
+export const SOCKET_BASE_URL = 'https://tirangacab.com';
 
 export const APIS = {
   AUTH: {
