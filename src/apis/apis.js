@@ -22,5 +22,12 @@ export const APIS = {
     ACTIVE_BOOKING: BASE_URL + '/api/driver/activebookinglist',
     ACCEPT_BOOKING: BASE_URL + '/api/driver/accept_booking',
     REJECT_BOOKING: BASE_URL + '/api/driver/reject_booking',
+    VERIFY_BOOKING_SEND_OTP: BASE_URL + '/api/driver/send_verify_otp',
+    VERIFY_BOOKING_VERIFY_OTP: BASE_URL + '/api/driver/verify_booking_otp',
+    CANCEL_BOOKING_SEND_OTP: BASE_URL + '/api/driver/send_cancel_otp',
+    CANCEL_BOOKING_VERIFY_OTP: BASE_URL + '/api/driver/verify_cancel_otp',
+    COMPLETE_BOOKING_SEND_OTP: BASE_URL + '/api/driver/send_complete_otp',
+    COMPLETE_BOOKING_VERIFY_OTP: BASE_URL + '/api/driver/verify_complete_otp',
+    BOOKING_PAYMENT: BASE_URL + '/api/booking/payment',
   },
 };

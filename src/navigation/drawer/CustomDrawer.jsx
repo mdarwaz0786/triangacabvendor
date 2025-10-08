@@ -24,21 +24,23 @@ const getActiveRouteName = (state) => {
 const CustomDrawer = ({ navigation }) => {
   const { logOutUser, user } = useAuth();
 
-  const bottomTabRoutes = ["Home", "Profile", "MyBookings", "Wallet"];
+  const bottomTabRoutes = ["Home", "Profile", "MyBookings", "Wallet", "OTP", "CarAssign"];
 
-  const drawerItems = useMemo(() => [
-    { label: "Home", icon: "home-outline", route: "Home" },
-    { label: "Profile", icon: "person-outline", route: "Profile" },
-    { label: "My Bookings", icon: "calendar-outline", route: "MyBookings" },
-    { label: "Wallet", icon: "wallet-outline", route: "Wallet" },
-    { label: "Update Password", icon: "key-outline", route: "UpdatePassword" },
-    { label: "Notification", icon: "notifications-outline", route: "Notifications" },
-    { label: "Privacy & Policy", icon: "document-text-outline", route: "PrivacyPolicy" },
-    { label: "Outstation Privacy & Policy", icon: "document-text-outline", route: "OutstationPrivacyPolicy" },
-    { label: "Terms & Conditions", icon: "file-tray-outline", route: "TermsCondition" },
-    { label: "FAQ", icon: "help-circle-outline", route: "Faq" },
-    { label: "Help & Support", icon: "help-outline", route: "HelpSupport" },
-  ], []);
+  const allDrawerItems = useMemo(() => [
+    { label: "Home", icon: "home-outline", route: "Home", roles: [2, 3] },
+    { label: "Wallet", icon: "wallet-outline", route: "Wallet", roles: [2] },
+    { label: "KYC", icon: "id-card-outline", route: "KYC", roles: [2, 3] },
+    { label: "My Car", icon: "car-sport-outline", route: "MyCar", roles: [2] },
+    { label: "OTP", icon: "key-outline", route: "OTP", roles: [2] },
+    { label: "Refund Policy", icon: "document-text-outline", route: "RefundPolicy", roles: [2] },
+    { label: "Bookings", icon: "calendar-outline", route: "MyBookings", roles: [2, 3] },
+    { label: "Profile", icon: "person-outline", route: "Profile", roles: [2, 3] },
+    { label: "Car Assign", icon: "car-outline", route: "CarAssign", roles: [3] },
+    { label: "Terms & Conditions", icon: "file-tray-outline", route: "TermsCondition", roles: [2, 3] },
+    { label: "Help & Support", icon: "help-outline", route: "HelpSupport", roles: [2, 3] },
+  ], [user?.role]);
+
+  const drawerItems = allDrawerItems.filter((item) => item.roles.includes(Number(user?.role)));
 
   const currentRoute = useMemo(() => getActiveRouteName(navigation.getState()), [navigation.getState()]);
 

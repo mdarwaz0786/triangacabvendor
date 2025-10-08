@@ -11,7 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  ActivityIndicator
+  ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import axios from 'axios';
@@ -25,12 +25,13 @@ const LoginScreen = ({ navigation }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState(3);
 
   const handleLogin = async () => {
     if (!mobile || !password) {
       Toast.show({
         type: 'error',
-        text1: 'Please enter mobile number and password'
+        text1: 'Please enter mobile number and password',
       });
       return;
     };
@@ -41,33 +42,32 @@ const LoginScreen = ({ navigation }) => {
       const formData = new FormData();
       formData.append('mobile', mobile);
       formData.append('password', password);
-      formData.append('selectedRole', "3");
+      formData.append('selectedRole', selectedRole.toString());
       formData.append('device_id', deviceId);
 
       const response = await axios.post(APIS.AUTH.LOGIN, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       if (response?.data && response?.data?.status == 200) {
         Toast.show({
           type: 'success',
-          text1: response?.data?.message
+          text1: response?.data?.message,
         });
 
         const userData = response?.data?.data;
         await storeUser(userData);
-
-        navigation.replace("BottomTab");
+        navigation.replace('BottomTab');
       } else {
         Toast.show({
           type: 'error',
-          text1: response?.data?.message || 'Invalid credentials'
+          text1: response?.data?.message || 'Invalid credentials',
         });
       };
     } catch (error) {
       Toast.show({
         type: 'error',
-        text1: 'Something went wrong. Please try again.'
+        text1: 'Something went wrong. Please try again.',
       });
     } finally {
       setLoading(false);
@@ -86,6 +86,33 @@ const LoginScreen = ({ navigation }) => {
             style={styles.logo}
           />
           <Text style={styles.title}>Your Ride Our Pride</Text>
+
+          {/* Role Selection */}
+          <View style={styles.radioGroup}>
+            <TouchableOpacity
+              style={styles.radioOption}
+              onPress={() => setSelectedRole(2)}
+            >
+              <Icon
+                name={selectedRole === 2 ? 'radio-button-on' : 'radio-button-off'}
+                size={20}
+                color={selectedRole === 2 ? '#4A90E2' : '#666'}
+              />
+              <Text style={styles.radioLabel}>Login as Vendor</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.radioOption}
+              onPress={() => setSelectedRole(3)}
+            >
+              <Icon
+                name={selectedRole === 3 ? 'radio-button-on' : 'radio-button-off'}
+                size={20}
+                color={selectedRole === 3 ? '#4A90E2' : '#666'}
+              />
+              <Text style={styles.radioLabel}>Login as Driver</Text>
+            </TouchableOpacity>
+          </View>
 
           {/* Mobile Number */}
           <View style={styles.inputContainer}>
@@ -137,13 +164,19 @@ const LoginScreen = ({ navigation }) => {
           <View style={styles.linksContainer}>
             <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
               <Text style={styles.linkText}>
-                Forgot Password? <Text style={{ fontWeight: '700', color: '#4A90E2' }}>Click here</Text>
+                Forgot Password?{' '}
+                <Text style={{ fontWeight: '700', color: '#4A90E2' }}>
+                  Click here
+                </Text>
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
               <Text style={styles.linkText}>
-                Don't have an account? <Text style={{ fontWeight: '700', color: '#4A90E2' }}>Sign Up</Text>
+                Don't have an account?{' '}
+                <Text style={{ fontWeight: '700', color: '#4A90E2' }}>
+                  Sign Up
+                </Text>
               </Text>
             </TouchableOpacity>
           </View>
@@ -167,15 +200,30 @@ const styles = StyleSheet.create({
     width: 180,
     height: 150,
     marginBottom: 20,
-    resizeMode: "contain",
-    backgroundColor: "black",
+    resizeMode: 'contain',
+    backgroundColor: 'black',
     borderRadius: 5,
   },
   title: {
     fontSize: 20,
     fontWeight: '500',
     color: '#333',
-    marginBottom: 40
+    marginBottom: 25,
+  },
+  radioGroup: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%',
+    marginBottom: 25,
+  },
+  radioOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  radioLabel: {
+    marginLeft: 8,
+    fontSize: 16,
+    color: '#333',
   },
   inputContainer: {
     flexDirection: 'row',
@@ -185,7 +233,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 15,
     paddingHorizontal: 10,
-    height: 50
+    height: 50,
   },
   inputIcon: {
     marginRight: 5,
@@ -194,7 +242,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#333'
+    color: '#333',
   },
   loginBtn: {
     backgroundColor: '#4A90E2',
@@ -202,20 +250,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
-    marginTop: 20
+    marginTop: 20,
   },
   loginText: {
     color: '#fff',
     fontSize: 16,
-    fontWeight: '600'
+    fontWeight: '600',
   },
   linksContainer: {
     marginTop: 20,
-    alignItems: 'center'
+    alignItems: 'center',
   },
   linkText: {
     color: '#333',
     fontSize: 14,
-    marginTop: 10
-  }
+    marginTop: 10,
+  },
 });
