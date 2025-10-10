@@ -1,5 +1,4 @@
-export const BASE_URL = 'https://tirangacab.com';
-export const SOCKET_BASE_URL = 'https://tirangacab.com';
+export const BASE_URL = 'https://digitalnamo.com/azmal/2025/october/tirangacab';
 
 export const APIS = {
   AUTH: {
@@ -17,6 +16,7 @@ export const APIS = {
     GETCAR: BASE_URL + '/api/user/showcarmaster',
     CONFIRM_BOOKING: BASE_URL + '/api/booking/confirm_booking',
     USER_BOOKING: BASE_URL + '/api/user/userbooking',
+    BOOKING_DETAIL: BASE_URL + '/api/driver/get_booking_detail',
   },
   DRIVER_BOOKING: {
     NEW_BOOKING: BASE_URL + '/api/driver/newbookinglist',

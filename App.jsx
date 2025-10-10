@@ -8,8 +8,8 @@ import { useAuth } from "./src/context/auth.context";
 import { useDriverSocket } from "./src/hooks/useDriverSocket"
 
 const App = () => {
-  const { isLoggedIn } = useAuth();
-  const { BookingPopup } = useDriverSocket();
+  const { isLoggedIn, user } = useAuth();
+  const { BookingPopup } = useDriverSocket(user);
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {

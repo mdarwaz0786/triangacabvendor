@@ -21,6 +21,7 @@ import { socket } from "../../socket/socket";
 
 const HomeScreen = ({ navigation }) => {
   const { user } = useAuth();
+  console.log("driverId", user?.id);
 
   const [activeTab, setActiveTab] = useState("new");
   const [bookings, setBookings] = useState([]);
@@ -100,7 +101,6 @@ const HomeScreen = ({ navigation }) => {
   // New Booking --> Accept
   const handleAccept = async (id) => {
     try {
-      console.log(driverId, id)
       const formData = new FormData();
       formData.append("driver_id", driverId);
       formData.append("booking_id", id);
@@ -111,10 +111,17 @@ const HomeScreen = ({ navigation }) => {
 
       console.log("new booking, accept", res?.data);
 
-      if (res?.data?.status == "success" || res?.data?.status == 200) {
-        Toast.show({ type: "success", text1: res?.data?.message || "Booking accepted" });
+      const payload = new FormData();
+      payload.append("booking_id", id);
+
+      const response = await axios.post(APIS.BOOKING.BOOKING_DETAIL, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
+        Toast.show({ type: "success", text1: res?.data?.message || "Booking Accepted" });
         socket?.emit("driverAccepted", {
-          user_id: res?.data?.user_id,
+          user_id: response?.data?.user_id,
           booking_id: id,
           driverDetails: user,
         });
@@ -141,12 +148,19 @@ const HomeScreen = ({ navigation }) => {
 
       console.log("new booking, reject", res?.data);
 
+      const payload = new FormData();
+      payload.append("booking_id", id);
+
+      const response = await axios.post(APIS.BOOKING.BOOKING_DETAIL, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
       if (res?.data?.status == "success" || res?.data?.status == 200) {
-        Toast.show({ type: "success", text1: "Booking Rejected Successfully" });
+        Toast.show({ type: "success", text1: res?.data?.message || "Booking Rejected Successfully" });
         socket?.emit("driverRejected", {
-          user_id: res?.data?.user_id,
-          driver_id: driverId,
+          user_id: response?.data?.user_id,
           booking_id: id,
+          driverDetails: user,
         });
         fetchBookings();
         setConfirmRejectVisible(false);
@@ -291,7 +305,7 @@ const HomeScreen = ({ navigation }) => {
 
         <View style={{ marginTop: 6 }}>
           <Text style={styles.clientText}>Client Name: {item?.username}</Text>
-          <Text style={styles.clientText}>Client Mobile: {item.user_mobile}</Text>
+          <Text style={styles.clientText}>Client Mobile: {item?.user_mobile}</Text>
           <Text style={styles.amount}>Amount: ₹ {item?.amount}</Text>
         </View>
 
