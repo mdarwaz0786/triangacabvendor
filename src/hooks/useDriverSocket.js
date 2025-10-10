@@ -1,3 +1,4 @@
+/* eslint-disable eqeqeq */
 /* eslint-disable react-native/no-inline-styles */
 import { useEffect, useState } from "react";
 import { socket } from "../socket/socket";
@@ -49,26 +50,22 @@ export const useDriverSocket = (user) => {
     const formData = new FormData();
     formData.append("driver_id", driverId);
     formData.append("booking_id", incomingBooking?.confirmBookingResponseData?.booking_id);
-    const response = await axios.post(APIS.DRIVER_BOOKING.ACCEPT_BOOKING, formData, {
+    const res = await axios.post(APIS.DRIVER_BOOKING.ACCEPT_BOOKING, formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
 
-    const payload = new FormData();
-    payload.append("booking_id", incomingBooking?.confirmBookingResponseData?.booking_id);
+    console.log("incomingBooking", incomingBooking);
 
-    const res = await axios.post(APIS.BOOKING.BOOKING_DETAIL, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-
-    socket.emit("driverAccepted", {
-      booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
-      user_id: res?.data?.user_id,
-      driverDetails: user,
-    });
-
-    console.log("bookingAcceptedResponse", response?.data)
-
-    Toast.show({ type: "success", text1: "Booking Accepted" });
+    if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
+      socket.emit("driverAccepted", {
+        booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
+        user_id: incomingBooking?.confirmBookingPayloadData?.user_id,
+        driverDetails: user,
+      });
+      Toast.show({ type: "success", text1: res?.data?.message });
+    } else {
+      Toast.show({ type: "info", text1: res?.data?.message || "Something went wrong" });
+    };
   };
 
   const rejectBooking = () => {
@@ -76,7 +73,7 @@ export const useDriverSocket = (user) => {
     setVisible(false);
     socket.emit("driverRejected", {
       booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
-      user_id: incomingBooking?.userDetails?.id,
+      user_id: incomingBooking?.confirmBookingPayloadData?.user_id,
       driverDetails: user,
     });
   };

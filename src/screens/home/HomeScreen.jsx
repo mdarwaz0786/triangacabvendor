@@ -21,7 +21,6 @@ import { socket } from "../../socket/socket";
 
 const HomeScreen = ({ navigation }) => {
   const { user } = useAuth();
-  console.log("driverId", user?.id);
 
   const [activeTab, setActiveTab] = useState("new");
   const [bookings, setBookings] = useState([]);
@@ -114,14 +113,14 @@ const HomeScreen = ({ navigation }) => {
       const payload = new FormData();
       payload.append("booking_id", id);
 
-      const response = await axios.post(APIS.BOOKING.BOOKING_DETAIL, formData, {
+      const response = await axios.post(APIS.BOOKING.BOOKING_DETAIL, payload, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
       if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
         Toast.show({ type: "success", text1: res?.data?.message || "Booking Accepted" });
         socket?.emit("driverAccepted", {
-          user_id: response?.data?.user_id,
+          user_id: response?.data?.data?.user_id,
           booking_id: id,
           driverDetails: user,
         });
@@ -151,21 +150,21 @@ const HomeScreen = ({ navigation }) => {
       const payload = new FormData();
       payload.append("booking_id", id);
 
-      const response = await axios.post(APIS.BOOKING.BOOKING_DETAIL, formData, {
+      const response = await axios.post(APIS.BOOKING.BOOKING_DETAIL, payload, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
       if (res?.data?.status == "success" || res?.data?.status == 200) {
         Toast.show({ type: "success", text1: res?.data?.message || "Booking Rejected Successfully" });
         socket?.emit("driverRejected", {
-          user_id: response?.data?.user_id,
+          user_id: response?.data?.data?.user_id,
           booking_id: id,
           driverDetails: user,
         });
         fetchBookings();
         setConfirmRejectVisible(false);
       } else {
-        Toast.show({ type: "info", text1: "Something went wrong" });
+        Toast.show({ type: "info", text1: res?.data?.message || "Something went wrong" });
       };
     } catch (error) {
       Toast.show({ type: "error", text1: "Something went wrong" });
