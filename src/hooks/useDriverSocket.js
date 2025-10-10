@@ -15,10 +15,7 @@ export const useDriverSocket = (user) => {
   const driverId = user?.id;
 
   useEffect(() => {
-    console.log("driverId", driverId);
     if (!driverId) return;
-
-    socket.emit("registerDriver", driverId);
 
     socket.on("registrationConfirmed", (data) => {
       console.log("Driver Socket Registered:", data);
