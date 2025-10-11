@@ -19,7 +19,6 @@ export const useDriverSocket = (user) => {
     if (!driverId) return;
 
     socket.on("registrationConfirmed", (data) => {
-      console.log("Driver Socket Registered:", data);
       Toast.show({
         type: "success",
         text1: data.message,
@@ -27,7 +26,6 @@ export const useDriverSocket = (user) => {
     });
 
     socket.on("incomingBooking", (data) => {
-      console.log("Incoming Booking:", data);
       setIncomingBooking(data);
       setVisible(true);
 
@@ -54,15 +52,13 @@ export const useDriverSocket = (user) => {
       headers: { "Content-Type": "multipart/form-data" },
     });
 
-    console.log("incomingBooking", incomingBooking);
-
     if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
       socket.emit("driverAccepted", {
         booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
         user_id: incomingBooking?.confirmBookingPayloadData?.user_id,
         driverDetails: user,
       });
-      Toast.show({ type: "success", text1: res?.data?.message });
+      Toast.show({ type: "success", text1: res?.data?.message || "Something went wrong" });
     } else {
       Toast.show({ type: "info", text1: res?.data?.message || "Something went wrong" });
     };

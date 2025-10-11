@@ -25,8 +25,6 @@ const PaymentScreen = ({ navigation, route }) => {
   const dropLocation = route?.params?.drop_location;
   const amount = route?.params?.amount;
 
-  console.log(route?.params);
-
   const handleCompleteRide = async () => {
     if (!selectedMethod) {
       Toast.show({ type: "info", text1: "Please select a payment method" });
@@ -41,15 +39,11 @@ const PaymentScreen = ({ navigation, route }) => {
       formData.append("booking_id", Number(bookingId));
       formData.append("payment_type", selectedMethod === "Cash" ? 1 : selectedMethod === "Wallet" ? 2 : 3);
 
-      console.log(userId, bookingId, selectedMethod === "Cash" ? 1 : selectedMethod === "Wallet" ? 2 : 3);
-
       const res = await axios.post(APIS.DRIVER_BOOKING.BOOKING_PAYMENT, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("Complete ride response:", res?.data);
-
-      if (res?.data?.status == 200 || res?.data?.status == "success") {
+      if (res?.data?.status == "200" || res?.data?.status?.toLowerCase() == "success") {
         Toast.show({ type: "success", text1: res?.data?.message || "Ride completed successfully!" });
         navigation.navigate("BookingSuccess");
       } else {

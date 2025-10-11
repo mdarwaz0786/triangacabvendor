@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   TextInput,
   Modal,
+  Alert,
 } from "react-native";
 import axios from "axios";
 import { useAuth } from "../../context/auth.context";
@@ -35,18 +36,28 @@ const HomeScreen = ({ navigation }) => {
   const [reason, setReason] = useState("");
   const [otpSent, setOtpSent] = useState(false);
 
-  const driverId = user?.id || "51";
+  const driverId = user?.id;
 
   useEffect(() => {
-    fetchBookings();
+    fetchBookings(activeTab);
   }, [activeTab]);
 
-  const fetchBookings = async () => {
+  const handleTabChange = (tab) => {
+    if (activeTab !== tab) {
+      setActiveTab(tab);
+      fetchBookings(tab);
+    };
+  };
+
+  // Fetch Bookings
+  const fetchBookings = async (tab = activeTab) => {
+    if (!driverId) return;
+
     try {
       setLoading(true);
 
       const endpoint =
-        activeTab === "new"
+        tab === "new"
           ? APIS.DRIVER_BOOKING.NEW_BOOKING
           : APIS.DRIVER_BOOKING.ACTIVE_BOOKING;
 
@@ -57,9 +68,7 @@ const HomeScreen = ({ navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log(res?.data);
-
-      if (res?.data?.status == 200 || res?.data?.status == "success") {
+      if (res?.data?.status == "200" || res?.data?.status?.toLowerCase() == "success") {
         const bookingList =
           res?.data?.data?.flatMap((item) => item?.booking_data) || [];
         setBookings(bookingList);
@@ -85,6 +94,7 @@ const HomeScreen = ({ navigation }) => {
     };
   };
 
+  // New Booking / Active Booking
   const handleRejectOrCancel = (id) => {
     setSelectedBookingId(id);
     if (activeTab === "new") {
@@ -108,8 +118,6 @@ const HomeScreen = ({ navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("new booking, accept", res?.data);
-
       const payload = new FormData();
       payload.append("booking_id", id);
 
@@ -127,7 +135,7 @@ const HomeScreen = ({ navigation }) => {
         fetchBookings();
         setConfirmAcceptVisible(false);
       } else {
-        Toast.show({ type: "info", text1: res?.data?.message });
+        Toast.show({ type: "info", text1: res?.data?.message || "Something went wrong" });
       };
     } catch (error) {
       Toast.show({ type: "error", text1: "Something went wrong" });
@@ -145,8 +153,6 @@ const HomeScreen = ({ navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("new booking, reject", res?.data);
-
       const payload = new FormData();
       payload.append("booking_id", id);
 
@@ -154,7 +160,7 @@ const HomeScreen = ({ navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      if (res?.data?.status == "success" || res?.data?.status == 200) {
+      if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
         Toast.show({ type: "success", text1: res?.data?.message || "Booking Rejected Successfully" });
         socket?.emit("driverRejected", {
           user_id: response?.data?.data?.user_id,
@@ -181,11 +187,14 @@ const HomeScreen = ({ navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("active booking, verify booking, send otp", res?.data);
+      console.log(res?.data)
 
-      if (res?.data?.status == "success" || res?.data?.status == 200) {
+      if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
         setOtpSent(true);
-        Toast.show({ type: "success", text1: "OTP sent successfully" });
+        if (res?.data?.otp) {
+          Alert.alert(`Your OTP is: ${res?.data?.otp}`);
+        };
+        console.log(res?.data?.otp);
       } else {
         Toast.show({ type: "error", text1: res?.data?.message || "Something went wrong" });
       };
@@ -202,15 +211,11 @@ const HomeScreen = ({ navigation }) => {
       formData.append("driver_id", driverId);
       formData.append("otp", otp);
 
-      console.log(selectedBookingId, driverId, otp)
-
       const res = await axios.post(APIS.DRIVER_BOOKING.VERIFY_BOOKING_VERIFY_OTP, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("active booking, verify booking, verify otp", res?.data);
-
-      if (res?.data?.status == "success" || res?.data?.status == 200) {
+      if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
         Toast.show({ type: "success", text1: "Booking verified successfully" });
         setVerifyModalVisible(false);
         fetchBookings();
@@ -241,11 +246,11 @@ const HomeScreen = ({ navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("active booking, cancel booking, send otp", res?.data);
-
-      if (res?.data?.status == "success" || res?.data?.status == 200) {
+      if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
         setOtpSent(true);
-        Toast.show({ type: "success", text1: "OTP sent successfully" });
+        if (res?.data?.otp) {
+          Alert.alert(`Your OTP is: ${res?.data?.otp}`);
+        };
       } else {
         Toast.show({ type: "error", text1: res?.data?.message || "Something went wrong" });
       };
@@ -271,9 +276,7 @@ const HomeScreen = ({ navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log("active booking, cancel booking, verify otp", res?.data);
-
-      if (res?.data?.status == "success" || res?.data?.status == 200) {
+      if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
         Toast.show({ type: "success", text1: "Booking cancelled successfully" });
         setCancelModalVisible(false);
         fetchBookings();
@@ -345,14 +348,18 @@ const HomeScreen = ({ navigation }) => {
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                style={styles.rejectBtn}
-                onPress={() => handleRejectOrCancel(item?.id)}
-              >
-                <Text style={{ color: "red", fontWeight: "600" }}>
-                  {activeTab === "new" ? "Reject" : "Cancel Booking"}
-                </Text>
-              </TouchableOpacity>
+              {
+                (activeTab !== "new") && (
+                  <TouchableOpacity
+                    style={styles.rejectBtn}
+                    onPress={() => handleRejectOrCancel(item?.id)}
+                  >
+                    <Text style={{ color: "red", fontWeight: "600" }}>
+                      Cancel Booking
+                    </Text>
+                  </TouchableOpacity>
+                )
+              }
             </View>
           )
         }
@@ -364,10 +371,10 @@ const HomeScreen = ({ navigation }) => {
     <>
       <Header navigation={navigation} title="Home" />
       <View style={styles.container}>
-        <View style={styles.tabRow}>
+        <View style={[styles.tabRow, { zIndex: 10, backgroundColor: "#fff" }]}>
           <TouchableOpacity
             style={[styles.tabButton, activeTab === "new" && styles.activeTabButton]}
-            onPress={() => setActiveTab("new")}
+            onPress={() => handleTabChange("new")}
           >
             <Text style={[styles.tabText, activeTab === "new" && styles.activeTabText]}>
               New Booking
@@ -376,7 +383,7 @@ const HomeScreen = ({ navigation }) => {
 
           <TouchableOpacity
             style={[styles.tabButton, activeTab === "active" && styles.activeTabButton]}
-            onPress={() => setActiveTab("active")}
+            onPress={() => handleTabChange("active")}
           >
             <Text style={[styles.tabText, activeTab === "active" && styles.activeTabText]}>
               Active Booking
@@ -384,19 +391,21 @@ const HomeScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
 
-        {loading ? (
-          <ActivityIndicator size="large" color="#007bff" style={{ marginTop: 40 }} />
-        ) : (
-          <FlatList
-            data={bookings}
-            keyExtractor={(_, index) => index.toString()}
-            renderItem={renderBookingCard}
-            contentContainerStyle={{ paddingBottom: 60 }}
-            ListEmptyComponent={
-              <Text style={{ textAlign: "center", marginTop: 40 }}>No bookings found.</Text>
-            }
-          />
-        )}
+        <View style={{ flex: 1 }}>
+          {loading ? (
+            <ActivityIndicator size="large" color="#007bff" style={{ marginTop: 40 }} />
+          ) : (
+            <FlatList
+              data={bookings}
+              keyExtractor={(_, index) => index.toString()}
+              renderItem={renderBookingCard}
+              contentContainerStyle={{ paddingBottom: 60 }}
+              ListEmptyComponent={
+                <Text style={{ textAlign: "center", marginTop: 40 }}>No bookings found.</Text>
+              }
+            />
+          )}
+        </View>
       </View>
 
       {/* Active Booking --> Verify Booking Modal */}
@@ -509,9 +518,9 @@ const HomeScreen = ({ navigation }) => {
 
               <TouchableOpacity
                 style={[styles.modalBtn, { borderColor: "#007bff" }]}
-                onPress={() => {
+                onPress={async () => {
+                  await handleAccept(selectedBookingId);
                   setConfirmAcceptVisible(false);
-                  handleAccept(selectedBookingId);
                 }}
               >
                 <Text>Yes, Accept</Text>
@@ -540,9 +549,9 @@ const HomeScreen = ({ navigation }) => {
 
               <TouchableOpacity
                 style={[styles.modalBtn, { borderColor: "red" }]}
-                onPress={() => {
+                onPress={async () => {
+                  await handleReject(selectedBookingId);
                   setConfirmRejectVisible(false);
-                  handleReject(selectedBookingId);
                 }}
               >
                 <Text style={{ color: "red" }}>Yes, Reject</Text>
@@ -564,7 +573,7 @@ const styles = StyleSheet.create({
   tabRow: {
     flexDirection: "row",
     justifyContent: "space-around",
-    marginVertical: 10
+    marginVertical: 10,
   },
   tabButton: {
     flex: 1,

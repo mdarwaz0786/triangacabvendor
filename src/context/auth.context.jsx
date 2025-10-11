@@ -26,11 +26,8 @@ export const AuthProvider = ({ children }) => {
     try {
       setUser(userData);
       await AsyncStorage.setItem("user", JSON.stringify(userData));
-
-      // connect socket after successful login
       socket.connect();
       socket.emit("registerDriver", userData?.id);
-      console.log("Socket connected after login:", socket.id);
     } catch (error) {
       console.error("Failed to store user data:", error);
     };
@@ -38,12 +35,10 @@ export const AuthProvider = ({ children }) => {
 
   const logOutUser = async () => {
     try {
-      // disconnect socket on logout
       if (socket.connected) {
         socket.disconnect();
         console.log("Socket disconnected on logout");
       };
-
       setUser(null);
       await AsyncStorage.removeItem("user");
       Toast.show({ type: "success", text1: "Logout successful." });
@@ -59,14 +54,11 @@ export const AuthProvider = ({ children }) => {
       if (storedUser) {
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
-
-        // connect socket
         socket.connect();
         socket.emit("registerDriver", parsedUser?.id);
-        console.log("Socket reconnected for stored user:", parsedUser?.id);
       };
     } catch (error) {
-      console.error("Error loading user from storage:", error);
+      console.error("Error while loading user from local storage:", error);
     } finally {
       setIsAuthResolved(true);
     };

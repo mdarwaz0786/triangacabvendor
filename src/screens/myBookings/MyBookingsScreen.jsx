@@ -8,7 +8,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  Animated,
   ActivityIndicator,
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -27,47 +26,45 @@ const statusText = (status) => {
     case "2":
       return "Driver Assign";
     default:
-      return "Unknown";
+      return "";
   };
 };
 
 const MyBookingsScreen = ({ navigation }) => {
   const { user } = useAuth();
-  const [fromDate, setFromDate] = useState(new Date());
-  const [toDate, setToDate] = useState(new Date());
+  const [fromDate, setFromDate] = useState(null);
+  const [toDate, setToDate] = useState(null);
   const [showFromPicker, setShowFromPicker] = useState(false);
   const [showToPicker, setShowToPicker] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const blinkAnim = useState(new Animated.Value(0))[0];
-
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(blinkAnim, { toValue: 1, duration: 500, useNativeDriver: false }),
-        Animated.timing(blinkAnim, { toValue: 0, duration: 500, useNativeDriver: false }),
-      ])
-    ).start();
-  }, []);
 
   const fetchBookings = async () => {
     if (!user?.id) return;
 
     try {
       setLoading(true);
-      const formData = new FormData();
-      formData.append("user_id", user?.id);
+      const formattedFromDate = fromDate ? fromDate.toISOString().split("T")[0] : "";
+      const formattedToDate = toDate ? toDate.toISOString().split("T")[0] : "";
 
-      const response = await axios.post(APIS.BOOKING.USER_BOOKING, formData, {
+      const formData = new FormData();
+      formData.append("driver_id", user?.id);
+      formData.append("from_date", formattedFromDate);
+      formData.append("to_date", formattedToDate);
+
+      const res = await axios.post(APIS.BOOKING.DRIVER_BOOKING, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      if (response?.data?.status == 200) {
-        setBookings(response?.data?.data);
+      if (res?.data?.status == "200" || res?.data?.status?.toLowerCase() == "success") {
+        const bookingList =
+          res?.data?.data?.flatMap((item) => item?.booking_data) || [];
+        setBookings(bookingList);
+      } else {
+        setBookings([]);
       };
     } catch (error) {
-      console.log(error.message);
+      setBookings([]);
     } finally {
       setLoading(false);
     };
@@ -81,20 +78,10 @@ const MyBookingsScreen = ({ navigation }) => {
 
   const renderBookingItem = ({ item }) => {
 
-    const otpBackground = blinkAnim.interpolate({
-      inputRange: [0, 1],
-      outputRange: ["red", "transparent"],
-    });
-
     return (
       <View style={styles.listItem}>
         <View style={styles.statusRow}>
           <Text style={styles.statusBadge}>{statusText(item?.status)}</Text>
-          {item.status === "2" && (
-            <Animated.Text style={[styles.blinkOtp, { backgroundColor: otpBackground }]}>
-              {item?.start_ride_otp}
-            </Animated.Text>
-          )}
         </View>
 
         <View style={styles.locationsRow}>
@@ -104,15 +91,13 @@ const MyBookingsScreen = ({ navigation }) => {
         </View>
 
         <View style={styles.detailsRow}>
-          <Text style={styles.detailText}>{item?.created_at}</Text>
-          <Text style={styles.detailText}>₹{item?.amount}</Text>
+          <Text style={styles.detailText}>{item?.pickup_date_time}</Text>
+          <Text style={styles.detailText}>{item?.return_date_time}</Text>
         </View>
 
         <View style={styles.bottomRow}>
           <Text style={styles.bookingId}>Booking #{item?.request_id}</Text>
-          <TouchableOpacity style={styles.viewButton}>
-            <Text style={styles.viewButtonText}>View Ticket</Text>
-          </TouchableOpacity>
+          <Text style={styles.detailText}>₹{item?.amount}</Text>
         </View>
       </View>
     );
@@ -128,16 +113,18 @@ const MyBookingsScreen = ({ navigation }) => {
           <View style={{ width: 155 }}>
             <Text style={styles.label}>From Date</Text>
             <TouchableOpacity style={styles.dateInput} onPress={() => setShowFromPicker(true)}>
-              <Text>{fromDate && fromDate.toISOString().split("T")[0]}</Text>
+              <Text>{fromDate ? fromDate.toISOString().split("T")[0] : "Select date"}</Text>
             </TouchableOpacity>
             {showFromPicker && (
               <DateTimePicker
-                value={fromDate}
+                value={fromDate || new Date()}
                 mode="date"
                 display="default"
                 onChange={(e, selectedDate) => {
                   setShowFromPicker(false);
-                  if (selectedDate) setFromDate(selectedDate);
+                  if (e.type === "set" && selectedDate) {
+                    setFromDate(selectedDate);
+                  };
                 }}
               />
             )}
@@ -146,23 +133,25 @@ const MyBookingsScreen = ({ navigation }) => {
           <View style={{ width: 155 }}>
             <Text style={styles.label}>To Date</Text>
             <TouchableOpacity style={styles.dateInput} onPress={() => setShowToPicker(true)}>
-              <Text>{toDate && toDate.toISOString().split("T")[0]}</Text>
+              <Text>{toDate ? toDate.toISOString().split("T")[0] : "Select date"}</Text>
             </TouchableOpacity>
             {showToPicker && (
               <DateTimePicker
-                value={toDate}
+                value={toDate || new Date()}
                 mode="date"
                 display="default"
                 onChange={(e, selectedDate) => {
                   setShowToPicker(false);
-                  if (selectedDate) setToDate(selectedDate);
+                  if (e.type === "set" && selectedDate) {
+                    setToDate(selectedDate);
+                  };
                 }}
               />
             )}
           </View>
         </View>
 
-        <TouchableOpacity style={styles.submitBtn}>
+        <TouchableOpacity style={styles.submitBtn} onPress={fetchBookings}>
           <Text style={styles.submitBtnText}>Submit</Text>
         </TouchableOpacity>
 

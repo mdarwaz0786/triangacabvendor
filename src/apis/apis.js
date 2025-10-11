@@ -12,10 +12,7 @@ export const APIS = {
     FORGOT_PASSWORD: BASE_URL + '/api/Forgetpassword/update_password',
   },
   BOOKING: {
-    CREATE: BASE_URL + '/api/booking/save',
-    GETCAR: BASE_URL + '/api/user/showcarmaster',
-    CONFIRM_BOOKING: BASE_URL + '/api/booking/confirm_booking',
-    USER_BOOKING: BASE_URL + '/api/user/userbooking',
+    DRIVER_BOOKING: BASE_URL + '/api/driver/driverbookinghistory',
     BOOKING_DETAIL: BASE_URL + '/api/driver/get_booking_detail',
   },
   DRIVER_BOOKING: {
