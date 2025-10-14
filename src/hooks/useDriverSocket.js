@@ -19,10 +19,12 @@ export const useDriverSocket = (user) => {
     if (!driverId) return;
 
     socket.on("registrationConfirmed", (data) => {
-      Toast.show({
-        type: "success",
-        text1: data.message,
-      });
+      if (data) {
+        Toast.show({
+          type: "success",
+          text1: data.message || "Socket Connected",
+        });
+      };
     });
 
     socket.on("incomingBooking", (data) => {
@@ -57,6 +59,7 @@ export const useDriverSocket = (user) => {
         booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
         user_id: incomingBooking?.confirmBookingPayloadData?.user_id,
         driverDetails: user,
+        carDetails: incomingBooking?.carDetails,
       });
       Toast.show({ type: "success", text1: res?.data?.message || "Something went wrong" });
     } else {
@@ -71,6 +74,7 @@ export const useDriverSocket = (user) => {
       booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
       user_id: incomingBooking?.confirmBookingPayloadData?.user_id,
       driverDetails: user,
+      carDetails: incomingBooking?.carDetails,
     });
   };
 
@@ -85,14 +89,15 @@ export const useDriverSocket = (user) => {
             backgroundColor: "#fff", padding: 20, borderRadius: 10, width: "90%"
           }}>
             <Text style={{ fontSize: 18, fontWeight: "bold" }}>New Booking Request</Text>
-            <Text>Pickup Location: {incomingBooking?.confirmBookingResponseData?.from_location}</Text>
-            <Text>Drop Location: {incomingBooking?.confirmBookingResponseData?.to_location}</Text>
-            <Text>Pickup Date/Time: {incomingBooking?.confirmBookingResponseData?.pickup_date_time}</Text>
-            <Text>Drop Date/Time: {incomingBooking?.confirmBookingResponseData?.return_date_time}</Text>
-            <Text>Amount: {incomingBooking?.confirmBookingResponseData?.amount}</Text>
-            <Text>Customer Name: {incomingBooking?.userDetails?.name}</Text>
-            <Text>Customer Mobile: {incomingBooking?.userDetails?.mobile}</Text>
-            <Text>Customer Email: {incomingBooking?.userDetails?.email}</Text>
+            <Text style={{ marginBottom: 5 }}>Pickup Location: {incomingBooking?.confirmBookingResponseData?.from_location}</Text>
+            <Text style={{ marginBottom: 5 }}>Drop Location: {incomingBooking?.confirmBookingResponseData?.to_location}</Text>
+            <Text style={{ marginBottom: 5 }}>Pickup Date/Time: {incomingBooking?.confirmBookingResponseData?.pickup_date_time}</Text>
+            <Text style={{ marginBottom: 5 }}>Drop Date/Time: {incomingBooking?.confirmBookingResponseData?.return_date_time}</Text>
+            <Text style={{ marginBottom: 5 }}>Amount: {incomingBooking?.confirmBookingResponseData?.amount}</Text>
+            <Text style={{ marginBottom: 5 }}>Customer Name: {incomingBooking?.userDetails?.name}</Text>
+            <Text style={{ marginBottom: 5 }}>Customer Mobile: {incomingBooking?.userDetails?.mobile}</Text>
+            <Text style={{ marginBottom: 5 }}>Car Name: {incomingBooking?.carDetils?.name}</Text>
+            <Text style={{ marginBottom: 5 }}>Car Number: {incomingBooking?.carDetils?.car_number}</Text>
 
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 20 }}>
               <TouchableOpacity onPress={acceptBooking}>

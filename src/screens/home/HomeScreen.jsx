@@ -187,14 +187,11 @@ const HomeScreen = ({ navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log(res?.data)
-
       if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
         setOtpSent(true);
         if (res?.data?.otp) {
           Alert.alert(`Your OTP is: ${res?.data?.otp}`);
         };
-        console.log(res?.data?.otp);
       } else {
         Toast.show({ type: "error", text1: res?.data?.message || "Something went wrong" });
       };
