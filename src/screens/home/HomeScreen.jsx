@@ -26,6 +26,7 @@ const HomeScreen = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState("new");
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [processing, setProcessing] = useState(false);
 
   const [confirmAcceptVisible, setConfirmAcceptVisible] = useState(false);
   const [confirmRejectVisible, setConfirmRejectVisible] = useState(false);
@@ -43,6 +44,7 @@ const HomeScreen = ({ navigation }) => {
   }, [activeTab]);
 
   const handleTabChange = (tab) => {
+    if (processing) return;
     if (activeTab !== tab) {
       setActiveTab(tab);
       fetchBookings(tab);
@@ -83,7 +85,7 @@ const HomeScreen = ({ navigation }) => {
   };
 
   // New Booking / Active Booking
-  const handleAcceptOrVerify = (id) => {
+  const handleAcceptOrVerify = async (id) => {
     setSelectedBookingId(id);
     if (activeTab === "new") {
       setConfirmAcceptVisible(true);
@@ -95,7 +97,7 @@ const HomeScreen = ({ navigation }) => {
   };
 
   // New Booking / Active Booking
-  const handleRejectOrCancel = (id) => {
+  const handleRejectOrCancel = async (id) => {
     setSelectedBookingId(id);
     if (activeTab === "new") {
       setConfirmRejectVisible(true);
@@ -109,6 +111,9 @@ const HomeScreen = ({ navigation }) => {
 
   // New Booking --> Accept
   const handleAccept = async (id) => {
+    if (processing) return;
+    setProcessing(true);
+
     try {
       const formData = new FormData();
       formData.append("driver_id", driverId);
@@ -126,19 +131,30 @@ const HomeScreen = ({ navigation }) => {
       });
 
       if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
-        Toast.show({ type: "success", text1: res?.data?.message || "Booking Accepted" });
+        setConfirmAcceptVisible(false);
+        setProcessing(false);
         socket?.emit("driverAccepted", {
           user_id: response?.data?.data?.user_id,
           booking_id: id,
           driverDetails: user,
         });
-        fetchBookings();
-        setConfirmAcceptVisible(false);
+        setTimeout(() => {
+          fetchBookings();
+        }, 300);
+        setTimeout(() => {
+          Toast.show({
+            type: "success",
+            text1: res?.data?.message || "Booking Accepted",
+          });
+        }, 400);
+        setTimeout(() => setProcessing(false), 600);
       } else {
         Toast.show({ type: "info", text1: res?.data?.message || "Something went wrong" });
+        setProcessing(false);
       };
     } catch (error) {
       Toast.show({ type: "error", text1: "Something went wrong" });
+      setProcessing(false);
     };
   };
 
@@ -161,14 +177,20 @@ const HomeScreen = ({ navigation }) => {
       });
 
       if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
-        Toast.show({ type: "success", text1: res?.data?.message || "Booking Rejected Successfully" });
+        Toast.show({
+          type: "success",
+          text1: res?.data?.message || "Booking Rejected Successfully",
+          onHide: async () => {
+            await fetchBookings();
+            setConfirmRejectVisible(false);
+            setProcessing(false);
+          },
+        });
         socket?.emit("driverRejected", {
           user_id: response?.data?.data?.user_id,
           booking_id: id,
           driverDetails: user,
         });
-        fetchBookings();
-        setConfirmRejectVisible(false);
       } else {
         Toast.show({ type: "info", text1: res?.data?.message || "Something went wrong" });
       };
@@ -213,9 +235,15 @@ const HomeScreen = ({ navigation }) => {
       });
 
       if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
-        Toast.show({ type: "success", text1: "Booking verified successfully" });
-        setVerifyModalVisible(false);
-        fetchBookings();
+        Toast.show({
+          type: "success",
+          text1: "Booking verified successfully",
+          onHide: async () => {
+            await fetchBookings();
+            setVerifyModalVisible(false);
+            setProcessing(false);
+          },
+        });
       } else {
         Toast.show({ type: "error", text1: res?.data?.message || "Invalid OTP" });
       };
@@ -274,9 +302,15 @@ const HomeScreen = ({ navigation }) => {
       });
 
       if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
-        Toast.show({ type: "success", text1: "Booking cancelled successfully" });
-        setCancelModalVisible(false);
-        fetchBookings();
+        Toast.show({
+          type: "success",
+          text1: "Booking cancelled successfully",
+          onHide: async () => {
+            await fetchBookings();
+            setCancelModalVisible(false);
+            setProcessing(false);
+          },
+        });
       } else {
         Toast.show({ type: "error", text1: res?.data?.message || "Invalid OTP" });
       };
@@ -368,10 +402,11 @@ const HomeScreen = ({ navigation }) => {
     <>
       <Header navigation={navigation} title="Home" />
       <View style={styles.container}>
-        <View style={[styles.tabRow, { zIndex: 10, backgroundColor: "#fff" }]}>
+        <View style={[styles.tabRow, { zIndex: 999, backgroundColor: "#fff" }]}>
           <TouchableOpacity
-            style={[styles.tabButton, activeTab === "new" && styles.activeTabButton]}
+            style={[styles.tabButton, activeTab === "new" && styles.activeTabButton, processing && { opacity: 0.6 }]}
             onPress={() => handleTabChange("new")}
+            disabled={processing}
           >
             <Text style={[styles.tabText, activeTab === "new" && styles.activeTabText]}>
               New Booking
@@ -379,8 +414,9 @@ const HomeScreen = ({ navigation }) => {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.tabButton, activeTab === "active" && styles.activeTabButton]}
+            style={[styles.tabButton, activeTab === "active" && styles.activeTabButton, processing && { opacity: 0.6 }]}
             onPress={() => handleTabChange("active")}
+            disabled={processing}
           >
             <Text style={[styles.tabText, activeTab === "active" && styles.activeTabText]}>
               Active Booking
@@ -517,8 +553,8 @@ const HomeScreen = ({ navigation }) => {
                 style={[styles.modalBtn, { borderColor: "#007bff" }]}
                 onPress={async () => {
                   await handleAccept(selectedBookingId);
-                  setConfirmAcceptVisible(false);
                 }}
+                disabled={processing}
               >
                 <Text>Yes, Accept</Text>
               </TouchableOpacity>
@@ -548,8 +584,8 @@ const HomeScreen = ({ navigation }) => {
                 style={[styles.modalBtn, { borderColor: "red" }]}
                 onPress={async () => {
                   await handleReject(selectedBookingId);
-                  setConfirmRejectVisible(false);
                 }}
+                disabled={processing}
               >
                 <Text style={{ color: "red" }}>Yes, Reject</Text>
               </TouchableOpacity>

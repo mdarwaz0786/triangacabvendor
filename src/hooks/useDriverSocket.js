@@ -88,18 +88,23 @@ export const useDriverSocket = (user) => {
           <View style={{
             backgroundColor: "#fff", padding: 20, borderRadius: 10, width: "90%"
           }}>
-            <Text style={{ fontSize: 18, fontWeight: "bold" }}>New Booking Request</Text>
-            <Text style={{ marginBottom: 5 }}>Pickup Location: {incomingBooking?.confirmBookingResponseData?.from_location}</Text>
-            <Text style={{ marginBottom: 5 }}>Drop Location: {incomingBooking?.confirmBookingResponseData?.to_location}</Text>
-            <Text style={{ marginBottom: 5 }}>Pickup Date/Time: {incomingBooking?.confirmBookingResponseData?.pickup_date_time}</Text>
-            <Text style={{ marginBottom: 5 }}>Drop Date/Time: {incomingBooking?.confirmBookingResponseData?.return_date_time}</Text>
-            <Text style={{ marginBottom: 5 }}>Amount: {incomingBooking?.confirmBookingResponseData?.amount}</Text>
-            <Text style={{ marginBottom: 5 }}>Customer Name: {incomingBooking?.userDetails?.name}</Text>
-            <Text style={{ marginBottom: 5 }}>Customer Mobile: {incomingBooking?.userDetails?.mobile}</Text>
-            <Text style={{ marginBottom: 5 }}>Car Name: {incomingBooking?.carDetils?.name}</Text>
-            <Text style={{ marginBottom: 5 }}>Car Number: {incomingBooking?.carDetils?.car_number}</Text>
-
-            <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 20 }}>
+            <Text style={{ fontSize: 18, fontWeight: "bold", marginBottom: 10, textAlign: "center" }}>New Booking Request</Text>
+            <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Pickup Location: </Text>{incomingBooking?.confirmBookingResponseData?.from_location}</Text>
+            <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Drop Location: </Text>{incomingBooking?.confirmBookingResponseData?.to_location}</Text>
+            <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Pickup Date/Time: </Text>{incomingBooking?.confirmBookingResponseData?.pickup_date_time}</Text>
+            <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Drop Date/Time: </Text>{incomingBooking?.confirmBookingResponseData?.return_date_time}</Text>
+            <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Amount: </Text>{incomingBooking?.confirmBookingResponseData?.amount}</Text>
+            <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Customer Name: </Text>{incomingBooking?.userDetails?.name}</Text>
+            <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Customer Mobile: </Text>{incomingBooking?.userDetails?.mobile}</Text>
+            {
+              incomingBooking?.carDetails?.name && incomingBooking?.carDetails?.car_number && (
+                <>
+                  <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Car Name: </Text>{incomingBooking?.carDetails?.name}</Text>
+                  <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Car Number: </Text>{incomingBooking?.carDetails?.car_number}</Text>
+                </>
+              )
+            }
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 10 }}>
               <TouchableOpacity onPress={acceptBooking}>
                 <Text style={{ color: "green", fontWeight: "bold" }}>Accept</Text>
               </TouchableOpacity>
