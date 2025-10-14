@@ -77,8 +77,6 @@ const BookingScreen = ({ route, navigation }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      console.log(response?.data);
-
       if (response?.data?.status == 200) {
         Toast.show({ type: 'success', text1: 'Booking Successful' });
       } else {

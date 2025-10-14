@@ -59,7 +59,8 @@ const styles = StyleSheet.create({
     padding: 10,
     paddingHorizontal: 16,
     borderRadius: 8,
-    maxWidth: "90%",
+    maxWidth: "100%",
+    marginHorizontal: 10,
     alignItems: "center",
   },
   toastTitle: {
