@@ -66,9 +66,13 @@ const HomeScreen = ({ navigation }) => {
       const formData = new FormData();
       formData.append("driver_id", driverId);
 
+      console.log(driverId)
+
       const res = await axios.post(endpoint, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+
+      console.log("bookings", res?.data?.data)
 
       if (res?.data?.status == "200" || res?.data?.status?.toLowerCase() == "success") {
         const bookingList =

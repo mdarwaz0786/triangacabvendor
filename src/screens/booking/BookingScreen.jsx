@@ -24,7 +24,7 @@ const BookingScreen = ({ route, navigation }) => {
     try {
       const response = await axios.get(APIS.BOOKING.GETCAR);
 
-      if (response.data?.status == "200") {
+      if (response.data?.status == "200" || response.data?.status?.toLowerCase() == "success") {
         setCars(response?.data?.data);
       } else {
         setCars([]);
@@ -64,8 +64,6 @@ const BookingScreen = ({ route, navigation }) => {
       amount: amount,
       request_id: bookingData?.request_id,
     };
-
-    console.log(bookingData?.user_id)
 
     const formData = new FormData();
     for (const key in payload) {

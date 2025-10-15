@@ -1,6 +1,7 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable eqeqeq */
 /* eslint-disable react-native/no-inline-styles */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { socket } from "../socket/socket";
 import { Modal, View, Text, TouchableOpacity } from "react-native";
 import Sound from "react-native-sound";
@@ -9,9 +10,10 @@ import axios from "axios";
 import { APIS } from "../apis/apis";
 
 export const useDriverSocket = (user) => {
+  const bookingQueue = useRef([]);
+  const ringRef = useRef(null);
   const [incomingBooking, setIncomingBooking] = useState(null);
   const [visible, setVisible] = useState(false);
-  const [ring, setRing] = useState(null);
 
   const driverId = user?.id;
 
@@ -28,47 +30,80 @@ export const useDriverSocket = (user) => {
     });
 
     socket.on("incomingBooking", (data) => {
-      setIncomingBooking(data);
-      setVisible(true);
-
-      const sound = new Sound("ringtone.mp3", Sound.MAIN_BUNDLE, (error) => {
-        if (!error) sound.play();
-      });
-      setRing(sound);
+      if (visible) {
+        bookingQueue.current.push(data);
+      } else {
+        showBooking(data);
+      }
     });
 
     return () => {
       socket.off("incomingBooking");
       socket.off("registrationConfirmed");
+      stopRing();
     };
-  }, [driverId]);
+  }, [visible, driverId]);
 
-  const acceptBooking = async () => {
-    ring?.stop();
-    setVisible(false);
-
-    const formData = new FormData();
-    formData.append("driver_id", driverId);
-    formData.append("booking_id", incomingBooking?.confirmBookingResponseData?.booking_id);
-    const res = await axios.post(APIS.DRIVER_BOOKING.ACCEPT_BOOKING, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
+  const playRing = () => {
+    stopRing();
+    const sound = new Sound("ringtone.mp3", Sound.MAIN_BUNDLE, (error) => {
+      if (!error) sound.play();
     });
+    ringRef.current = sound;
+  };
 
-    if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
-      socket.emit("driverAccepted", {
-        booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
-        user_id: incomingBooking?.confirmBookingPayloadData?.user_id,
-        driverDetails: user,
-        carDetails: incomingBooking?.carDetails,
-      });
-      Toast.show({ type: "success", text1: res?.data?.message || "Something went wrong" });
-    } else {
-      Toast.show({ type: "info", text1: res?.data?.message || "Something went wrong" });
+  const stopRing = () => {
+    ringRef.current?.stop();
+    ringRef.current = null;
+  };
+
+  const showBooking = (data) => {
+    setIncomingBooking(data);
+    setVisible(true);
+    playRing();
+  };
+
+  const handleNextBooking = () => {
+    stopRing();
+    setVisible(false);
+    if (bookingQueue.current.length > 0) {
+      const next = bookingQueue.current.shift();
+      setTimeout(() => showBooking(next), 500);
     };
   };
 
+  const acceptBooking = async () => {
+    stopRing();
+    setVisible(false);
+
+    try {
+      const formData = new FormData();
+      formData.append("driver_id", driverId);
+      formData.append("booking_id", incomingBooking?.confirmBookingResponseData?.booking_id);
+      const res = await axios.post(APIS.DRIVER_BOOKING.ACCEPT_BOOKING, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      if (res?.data?.status?.toLowerCase() == "success" || res?.data?.status == "200") {
+        socket.emit("driverAccepted", {
+          booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
+          user_id: incomingBooking?.confirmBookingPayloadData?.user_id,
+          driverDetails: user,
+          carDetails: incomingBooking?.carDetails,
+        });
+        Toast.show({ type: "success", text1: res?.data?.message || "Booking Accepted" });
+      } else {
+        Toast.show({ type: "info", text1: res?.data?.message || "Booking Failed" });
+      };
+    } catch (error) {
+      Toast.show({ type: "error", text1: "Something went wrong" });
+    };
+
+    handleNextBooking();
+  };
+
   const rejectBooking = () => {
-    ring?.stop();
+    stopRing();
     setVisible(false);
     socket.emit("driverRejected", {
       booking_id: incomingBooking?.confirmBookingResponseData?.booking_id,
@@ -76,6 +111,8 @@ export const useDriverSocket = (user) => {
       driverDetails: user,
       carDetails: incomingBooking?.carDetails,
     });
+
+    handleNextBooking();
   };
 
   const BookingPopup = () =>
@@ -97,10 +134,10 @@ export const useDriverSocket = (user) => {
             <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Customer Name: </Text>{incomingBooking?.userDetails?.name}</Text>
             <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Customer Mobile: </Text>{incomingBooking?.userDetails?.mobile}</Text>
             {
-              incomingBooking?.carDetails?.name && incomingBooking?.carDetails?.car_number && (
+              (incomingBooking?.carDetails) && (
                 <>
-                  <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Car Name: </Text>{incomingBooking?.carDetails?.name}</Text>
-                  <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Car Number: </Text>{incomingBooking?.carDetails?.car_number}</Text>
+                  {(incomingBooking?.carDetails?.name) && <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Car Name: </Text>{incomingBooking?.carDetails?.name}</Text>}
+                  {(incomingBooking?.carDetails?.car_number) && <Text style={{ marginBottom: 5 }}><Text style={{ fontWeight: "500", fontSize: 15 }}>Car Number: </Text>{incomingBooking?.carDetails?.car_number}</Text>}
                 </>
               )
             }
